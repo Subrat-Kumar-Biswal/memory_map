@@ -1,14 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:memory_map/routes/app_routes.dart';
 
-class MapScreen extends StatelessWidget {
+class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
+
+  @override
+  State<MapScreen> createState() => _MapScreenState();
+}
+
+class _MapScreenState extends State<MapScreen> {
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF5F4EF),
       extendBody: true,
-
       body: Stack(
         children: [
           /// MAP BACKGROUND
@@ -44,7 +50,8 @@ class MapScreen extends StatelessWidget {
                           ),
                           child: Row(
                             children: const [
-                              Icon(Icons.search, color: Colors.grey, size: 22),
+                              Icon(Icons.search,
+                                  color: Colors.grey, size: 22),
                               SizedBox(width: 12),
                               Text(
                                 "Search places, memories...",
@@ -58,9 +65,7 @@ class MapScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-
                       const SizedBox(width: 14),
-
                       Container(
                         width: 54,
                         height: 54,
@@ -80,7 +85,6 @@ class MapScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 const SizedBox(height: 16),
 
                 /// FILTER CHIPS
@@ -113,142 +117,73 @@ class MapScreen extends StatelessWidget {
             left: 18,
             right: 18,
             bottom: 105,
-            child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 24,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Image.asset(
-                      'lib/assets/images/img.png',
-                      width: 65,
-                      height: 65,
-                      fit: BoxFit.cover,
+            child: GestureDetector(
+              onTap: () {
+                Navigator.pushNamed(context, AppRoutes.memoryDetail);
+              },
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 24,
+                      offset: const Offset(0, 8),
                     ),
-                  ),
-
-                  const SizedBox(width: 12),
-
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: const [
-                        Text(
-                          'Sunset at Marina\nBeach',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(18),
+                      child: Image.asset(
+                        'lib/assets/images/img.png',
+                        width: 65,
+                        height: 65,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          Text(
+                            'Sunset at Marina\nBeach',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: 6),
-                        Text(
-                          '12 May 2024 • Happy 😊',
-                          style: TextStyle(fontSize: 12, color: Colors.grey),
-                        ),
-                      ],
+                          SizedBox(height: 6),
+                          Text(
+                            '12 May 2024 • Happy 😊',
+                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3EDFF),
-                      borderRadius: BorderRadius.circular(16),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFF3EDFF),
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const Icon(
+                        Icons.location_on,
+                        color: Color(0xFF7B52FF),
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.location_on,
-                      color: Color(0xFF7B52FF),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ],
       ),
-
-      /// FIXED BOTTOM NAV
-      bottomNavigationBar: Container(
-        height: 82,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(28),
-            topRight: Radius.circular(28),
-          ),
-        ),
-        child: BottomAppBar(
-          color: Colors.transparent,
-          elevation: 0,
-          shape: const CircularNotchedRectangle(),
-          notchMargin: 8,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _navItem(Icons.home_outlined, 'Home', false),
-              _navItem(Icons.map_outlined, 'Map', true),
-
-              const SizedBox(width: 40),
-
-              _navItem(Icons.access_time, 'Timeline', false),
-              _navItem(Icons.person_outline, 'Profile', false),
-            ],
-          ),
-        ),
-      ),
-
-      /// CENTER FLOAT BUTTON
-      floatingActionButton: Container(
-        width: 68,
-        height: 68,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: const Color(0xFF7B52FF),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: const Icon(Icons.add, color: Colors.white, size: 34),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-    );
-  }
-
-  Widget _navItem(IconData icon, String label, bool active) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          icon,
-          size: 22,
-          color: active ? const Color(0xFF7B52FF) : Colors.grey,
-        ),
-        const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: active ? const Color(0xFF7B52FF) : Colors.grey,
-          ),
-        ),
-      ],
     );
   }
 }

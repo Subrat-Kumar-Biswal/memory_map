@@ -13,14 +13,11 @@ class MemoryMapApp extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'MemoryMap',
-
       theme: ThemeData(
         fontFamily: 'Poppins',
         scaffoldBackgroundColor: const Color(0xFFFAF7F2),
       ),
-
-      initialRoute: '/',
-
+      initialRoute: AppRoutes.splash,
       routes: AppRoutes.routes,
     );
   }

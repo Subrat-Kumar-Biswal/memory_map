@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:memory_map/routes/app_routes.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -109,19 +108,25 @@ class _SplashScreenState extends State<SplashScreen>
                     children: [
 
                       Container(
-                        width: 95,
-                        height: 95,
+                        width: 120,
+                        height: 120,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8753A),
-                          borderRadius: BorderRadius.circular(30),
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 20,
+                            ),
+                          ],
                         ),
-                        child: const Icon(
-                          Icons.location_pin,
-                          size: 55,
-                          color: Colors.white,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(28),
+                          child: Image.asset(
+                            'lib/assets/images/logo.png',
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
-
                       const SizedBox(height: 30),
 
                       const Text(

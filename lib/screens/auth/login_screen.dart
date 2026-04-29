@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:memory_map/routes/app_routes.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
@@ -10,11 +11,10 @@ class LoginScreen extends StatelessWidget {
       body: SafeArea(
         child: Column(
           children: [
-
             Expanded(
               child: Stack(
                 children: [
-
+                  /// GRADIENT BACKGROUND
                   Positioned.fill(
                     child: Container(
                       decoration: const BoxDecoration(
@@ -30,13 +30,13 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
 
+                  /// TITLE
                   Positioned(
                     top: 80,
                     left: 0,
                     right: 0,
                     child: Column(
                       children: const [
-
                         Text(
                           "MemoryMap",
                           style: TextStyle(
@@ -45,9 +45,7 @@ class LoginScreen extends StatelessWidget {
                             color: Color(0xFF151A4B),
                           ),
                         ),
-
                         SizedBox(height: 16),
-
                         Text(
                           "Your life. Beautifully\nmapped.",
                           textAlign: TextAlign.center,
@@ -61,6 +59,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
 
+                  /// LOGO
                   Positioned(
                     top: 260,
                     left: 0,
@@ -89,6 +88,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
 
+                  /// MAIN IMAGE
                   Positioned(
                     bottom: 120,
                     left: 0,
@@ -106,6 +106,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
 
+                  /// SMALL PHOTO 1
                   Positioned(
                     bottom: 190,
                     left: 40,
@@ -133,6 +134,7 @@ class LoginScreen extends StatelessWidget {
                     ),
                   ),
 
+                  /// SMALL PHOTO 2
                   Positioned(
                     bottom: 170,
                     right: 40,
@@ -163,11 +165,11 @@ class LoginScreen extends StatelessWidget {
               ),
             ),
 
+            /// BUTTONS
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30),
               child: Column(
                 children: [
-
                   SizedBox(
                     width: double.infinity,
                     height: 58,
@@ -175,8 +177,8 @@ class LoginScreen extends StatelessWidget {
                       onPressed: () {
                         Navigator.pushNamedAndRemoveUntil(
                           context,
-                          '/home',
-                              (route) => false,
+                          AppRoutes.home,
+                          (route) => false,
                         );
                       },
                       style: ElevatedButton.styleFrom(
@@ -196,9 +198,7 @@ class LoginScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 18),
-
                   const Text(
                     "Explore your memories ✨",
                     style: TextStyle(
@@ -206,7 +206,6 @@ class LoginScreen extends StatelessWidget {
                       color: Colors.black54,
                     ),
                   ),
-
                   const SizedBox(height: 30),
                 ],
               ),
