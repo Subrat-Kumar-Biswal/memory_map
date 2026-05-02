@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:memory_map/routes/app_routes.dart';
-import 'package:memory_map/widgets/bottom_nav_bar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,8 +9,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _navIndex = 0;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -357,26 +354,5 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
-  }
-
-  void _handleNavTap(int index) {
-    setState(() {
-      _navIndex = index;
-    });
-    switch (index) {
-      case 0:
-        break;
-      case 1:
-        Navigator.pushNamedAndRemoveUntil(context, AppRoutes.map, (r) => false);
-        break;
-      case 2:
-        Navigator.pushNamedAndRemoveUntil(
-            context, AppRoutes.timeline, (r) => false);
-        break;
-      case 3:
-        Navigator.pushNamedAndRemoveUntil(
-            context, AppRoutes.profile, (r) => false);
-        break;
-    }
   }
 }

@@ -1,9 +1,8 @@
-  import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
   import 'package:memory_map/screens/add_memory/add_memory_screen.dart';
   import 'package:memory_map/screens/auth/login_screen.dart';
   import 'package:memory_map/screens/auth/signup_screen.dart';
   import 'package:memory_map/screens/detail/memory_detail_screen.dart';
-  import 'package:memory_map/screens/home/home_screen.dart';
   import 'package:memory_map/screens/map/map_screen.dart';
   import 'package:memory_map/screens/onboarding/onboarding_screen.dart';
   import 'package:memory_map/screens/profile/profile_screen.dart';

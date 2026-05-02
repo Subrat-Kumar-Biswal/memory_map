@@ -181,180 +181,206 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget _buildPage(OnboardingPageData page) {
     return Padding(
       padding: const EdgeInsets.all(30),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (page.isWelcome) ...[
-            const SizedBox(height: 40),
-            Text(
-              page.title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF151A4B),
+      child: page.isWelcome
+          ? SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: MediaQuery.of(context).size.height * 0.7,
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+
+              Text(
+                page.title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF151A4B),
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              page.subtitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.black54,
+
+              const SizedBox(height: 16),
+
+              Text(
+                page.subtitle,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: Colors.black54,
+                ),
               ),
-            ),
-            const SizedBox(height: 40),
-            /// LOGIN OPTIONS
-            Column(
-              children: [
-                _socialButton(
-                  icon: Icons.g_mobiledata,
-                  label: 'Continue with Google',
-                  color: Colors.white,
-                  textColor: Colors.black87,
+
+              const SizedBox(height: 40),
+
+              _socialButton(
+                icon: Icons.g_mobiledata,
+                label: 'Continue with Google',
+                color: Colors.white,
+                textColor: Colors.black87,
+              ),
+
+              const SizedBox(height: 12),
+
+              _socialButton(
+                icon: Icons.apple,
+                label: 'Continue with Apple',
+                color: Colors.black,
+                textColor: Colors.white,
+              ),
+
+              const SizedBox(height: 24),
+
+              const Text(
+                'or',
+                style: TextStyle(color: Colors.grey),
+              ),
+
+              const SizedBox(height: 24),
+
+              TextField(
+                decoration: InputDecoration(
+                  hintText: 'Email or Phone',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey.shade50,
                 ),
-                const SizedBox(height: 12),
-                _socialButton(
-                  icon: Icons.apple,
-                  label: 'Continue with Apple',
-                  color: Colors.black,
-                  textColor: Colors.white,
+              ),
+
+              const SizedBox(height: 12),
+
+              TextField(
+                obscureText: true,
+                decoration: InputDecoration(
+                  hintText: 'Password',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  filled: true,
+                  fillColor: Colors.grey.shade50,
                 ),
-                const SizedBox(height: 24),
-                const Text(
-                  'or',
-                  style: TextStyle(color: Colors.grey),
-                ),
-                const SizedBox(height: 24),
-                TextField(
-                  decoration: InputDecoration(
-                    hintText: 'Email or Phone',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
+              ),
+
+              const SizedBox(height: 8),
+
+              const Align(
+                alignment: Alignment.centerRight,
+                child: Text(
+                  'Forgot?',
+                  style: TextStyle(
+                    color: Color(0xFF6C4BFF),
+                    fontSize: 13,
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  obscureText: true,
-                  decoration: InputDecoration(
-                    hintText: 'Password',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: Colors.grey.shade300),
-                    ),
-                    filled: true,
-                    fillColor: Colors.grey.shade50,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'Forgot?',
-                    style: TextStyle(
-                      color: Color(0xFF6C4BFF),
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        AppRoutes.home,
-                        (route) => false,
-                      );
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF6C4BFF),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    child: const Text(
-                      'Login',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.pushNamed(context, AppRoutes.signup);
+              ),
+
+              const SizedBox(height: 20),
+
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.pushNamedAndRemoveUntil(
+                      context,
+                      AppRoutes.home,
+                          (route) => false,
+                    );
                   },
-                  child: const Text.rich(
-                    TextSpan(
-                      text: "Don't have an account? ",
-                      style: TextStyle(color: Colors.grey),
-                      children: [
-                        TextSpan(
-                          text: 'Sign Up',
-                          style: TextStyle(
-                            color: Color(0xFF6C4BFF),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6C4BFF),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30),
+                    ),
+                  ),
+                  child: const Text(
+                    'Login',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
                     ),
                   ),
                 ),
-              ],
-            ),
-          ] else ...[
-            const Spacer(),
-            /// ILLUSTRATION
-            Container(
-              width: double.infinity,
-              height: 280,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(30),
               ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(30),
-                child: Image.asset(
-                  page.image,
-                  fit: BoxFit.cover,
+
+              const SizedBox(height: 16),
+
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.signup);
+                },
+                child: const Text.rich(
+                  TextSpan(
+                    text: "Don't have an account? ",
+                    style: TextStyle(color: Colors.grey),
+                    children: [
+                      TextSpan(
+                        text: 'Sign Up',
+                        style: TextStyle(
+                          color: Color(0xFF6C4BFF),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
+
+              const SizedBox(height: 30),
+            ],
+          ),
+        ),
+      )
+          : Column(
+        children: [
+          const Spacer(),
+
+          Container(
+            width: double.infinity,
+            height: 280,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
             ),
-            const Spacer(),
-            /// TITLE
-            Text(
-              page.title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF151A4B),
-                height: 1.2,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(30),
+              child: Image.asset(
+                page.image,
+                fit: BoxFit.cover,
               ),
             ),
-            const SizedBox(height: 16),
-            /// SUBTITLE
-            Text(
-              page.subtitle,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 16,
-                color: Colors.black54,
-                height: 1.5,
-              ),
+          ),
+
+          const Spacer(),
+
+          Text(
+            page.title,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF151A4B),
+              height: 1.2,
             ),
-            const Spacer(),
-          ],
+          ),
+
+          const SizedBox(height: 16),
+
+          Text(
+            page.subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.black54,
+              height: 1.5,
+            ),
+          ),
+
+          const Spacer(),
         ],
       ),
     );

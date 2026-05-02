@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:memory_map/routes/app_routes.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -9,6 +13,81 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
+  final MapController mapController = MapController();
+  final TextEditingController searchController = TextEditingController();
+  String selectedFilter = 'All';
+  LatLng currentPosition = const LatLng(20.5937, 78.9629);
+
+  @override
+  void initState() {
+    super.initState();
+    _getCurrentLocation();
+  }
+  Future<void> searchPlace(String place) async {
+    if (place.trim().isEmpty) return;
+
+    try {
+      FocusScope.of(context).unfocus();
+
+      List<Location> locations = await locationFromAddress(place.trim());
+
+      if (locations.isNotEmpty) {
+        final location = locations.first;
+
+        LatLng newPosition = LatLng(
+          location.latitude,
+          location.longitude,
+        );
+
+        setState(() {
+          currentPosition = newPosition;
+        });
+
+        mapController.move(newPosition, 15);
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Moved to ${place.trim()}'),
+            duration: const Duration(seconds: 1),
+          ),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Location not found'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _getCurrentLocation() async {
+    bool serviceEnabled;
+    LocationPermission permission;
+
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+    if (!serviceEnabled) return;
+
+    permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+
+    Position position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+    );
+
+    setState(() {
+      currentPosition = LatLng(
+        position.latitude,
+        position.longitude,
+      );
+    });
+
+    mapController.move(currentPosition, 15);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +96,39 @@ class _MapScreenState extends State<MapScreen> {
       extendBody: true,
       body: Stack(
         children: [
-          /// MAP BACKGROUND
+
+          /// REAL FREE MAP
           Positioned.fill(
-            child: Image.asset('lib/assets/images/map.png', fit: BoxFit.cover),
+            child: FlutterMap(
+              mapController: mapController,
+              options: MapOptions(
+                initialCenter: currentPosition,
+                initialZoom: 14,
+              ),
+              children: [
+
+                TileLayer(
+                  urlTemplate:
+                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'com.memorymap.app',
+                ),
+
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: currentPosition,
+                      width: 50,
+                      height: 50,
+                      child: const Icon(
+                        Icons.location_pin,
+                        color: Colors.red,
+                        size: 40,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
 
           /// TOP CONTENT
@@ -28,7 +137,7 @@ class _MapScreenState extends State<MapScreen> {
               children: [
                 const SizedBox(height: 16),
 
-                /// SEARCH + FILTER BUTTON
+                /// SEARCH + FILTER
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
@@ -49,42 +158,61 @@ class _MapScreenState extends State<MapScreen> {
                             ],
                           ),
                           child: Row(
-                            children: const [
-                              Icon(Icons.search,
-                                  color: Colors.grey, size: 22),
-                              SizedBox(width: 12),
-                              Text(
-                                "Search places, memories...",
-                                style: TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w500,
+                            children: [
+                              const Icon(
+                                Icons.search,
+                                color: Colors.grey,
+                                size: 22,
+                              ),
+
+                              const SizedBox(width: 12),
+
+                              Expanded(
+                                child: TextField(
+                                  controller: searchController,
+                                  textInputAction: TextInputAction.search,
+                                  onSubmitted: (value) {
+                                    searchPlace(value);
+                                  },
+                                  decoration: const InputDecoration(
+                                    hintText: "Search places, memories...",
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Container(
-                        width: 54,
-                        height: 54,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 18,
-                              offset: const Offset(0, 6),
-                            ),
-                          ],
+
+                      const SizedBox(width: 12),
+
+                      GestureDetector(
+                        onTap: () {
+                          FocusScope.of(context).unfocus();
+                        },
+                        child: Container(
+                          width: 54,
+                          height: 54,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.08),
+                                blurRadius: 18,
+                                offset: const Offset(0, 6),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.tune, size: 22),
                         ),
-                        child: const Icon(Icons.tune, size: 22),
                       ),
                     ],
                   ),
                 ),
+
                 const SizedBox(height: 16),
 
                 /// FILTER CHIPS
@@ -94,15 +222,48 @@ class _MapScreenState extends State<MapScreen> {
                     height: 40,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
-                      children: const [
-                        FilterChipWidget(text: 'All', selected: true),
-                        FilterChipWidget(text: 'Travel'),
-                        FilterChipWidget(text: 'Family'),
-                        FilterChipWidget(text: 'Friends'),
+                      physics: const BouncingScrollPhysics(),
+                      children: [
+                        FilterChipWidget(
+                          text: 'All',
+                          selected: selectedFilter == 'All',
+                          onTap: () {
+                            setState(() {
+                              selectedFilter = 'All';
+                            });
+                          },
+                        ),
+                        FilterChipWidget(
+                          text: 'Travel',
+                          selected: selectedFilter == 'Travel',
+                          onTap: () {
+                            setState(() {
+                              selectedFilter = 'Travel';
+                            });
+                          },
+                        ),
+                        FilterChipWidget(
+                          text: 'Family',
+                          selected: selectedFilter == 'Family',
+                          onTap: () {
+                            setState(() {
+                              selectedFilter = 'Family';
+                            });
+                          },
+                        ),
+                        FilterChipWidget(
+                          text: 'Friends',
+                          selected: selectedFilter == 'Friends',
+                          onTap: () {
+                            setState(() {
+                              selectedFilter = 'Friends';
+                            });
+                          },
+                        ),
                       ],
                     ),
                   ),
-                ),
+                )
               ],
             ),
           ),
@@ -112,7 +273,7 @@ class _MapScreenState extends State<MapScreen> {
           const MapPin(top: 520, left: 250, color: Color(0xFFFF5E8A)),
           const MapPin(top: 640, left: 290, color: Color(0xFFFF9A22)),
 
-          /// FLOATING MEMORY CARD
+          /// MEMORY CARD
           Positioned(
             left: 18,
             right: 18,
@@ -146,6 +307,7 @@ class _MapScreenState extends State<MapScreen> {
                       ),
                     ),
                     const SizedBox(width: 12),
+
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -160,11 +322,15 @@ class _MapScreenState extends State<MapScreen> {
                           SizedBox(height: 6),
                           Text(
                             '12 May 2024 • Happy 😊',
-                            style: TextStyle(fontSize: 12, color: Colors.grey),
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
                           ),
                         ],
                       ),
                     ),
+
                     Container(
                       width: 44,
                       height: 44,
@@ -191,32 +357,40 @@ class _MapScreenState extends State<MapScreen> {
 class FilterChipWidget extends StatelessWidget {
   final String text;
   final bool selected;
+  final VoidCallback? onTap;
 
   const FilterChipWidget({
     super.key,
     required this.text,
     this.selected = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(right: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      decoration: BoxDecoration(
-        color: selected ? const Color(0xFF7B52FF) : Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 12),
-        ],
-      ),
-      child: Center(
-        child: Text(
-          text,
-          style: TextStyle(
-            color: selected ? Colors.white : Colors.black87,
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(right: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFF7B52FF) : Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 12,
+            ),
+          ],
+        ),
+        child: Center(
+          child: Text(
+            text,
+            style: TextStyle(
+              color: selected ? Colors.white : Colors.black87,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
       ),
@@ -248,10 +422,17 @@ class MapPin extends StatelessWidget {
           color: color,
           shape: BoxShape.circle,
           boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(0.18), blurRadius: 12),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.18),
+              blurRadius: 12,
+            ),
           ],
         ),
-        child: const Icon(Icons.location_on, color: Colors.white, size: 20),
+        child: const Icon(
+          Icons.location_on,
+          color: Colors.white,
+          size: 20,
+        ),
       ),
     );
   }

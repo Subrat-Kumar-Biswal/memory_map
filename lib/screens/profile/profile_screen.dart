@@ -9,8 +9,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  int _navIndex = 3;
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(

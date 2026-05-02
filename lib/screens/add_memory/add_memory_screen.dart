@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:image_picker/image_picker.dart';
+import 'package:record/record.dart';
+
 
 class AddMemoryScreen extends StatefulWidget {
   const AddMemoryScreen({super.key});
@@ -8,10 +12,46 @@ class AddMemoryScreen extends StatefulWidget {
 }
 
 class _AddMemoryScreenState extends State<AddMemoryScreen> {
+  final ImagePicker _picker = ImagePicker();
+  final Record _audioRecorder = Record();
+
+  List<File> selectedImages = [];
+
+  bool isRecording = false;
+  String? audioPath;
   int? _selectedMoodIndex;
   final List<String> _moods = ['😊', '😢', '😡', '😍', '😐'];
   final List<String> _moodLabels = ['Happy', 'Sad', 'Angry', 'Love', 'Neutral'];
+  Future<void> pickImage() async {
+    final XFile? image = await _picker.pickImage(
+      source: ImageSource.gallery,
+    );
 
+    if (image != null) {
+      setState(() {
+        selectedImages.add(File(image.path));
+      });
+    }
+  }
+
+  Future<void> toggleRecording() async {
+    if (!isRecording) {
+      if (await _audioRecorder.hasPermission()) {
+        await _audioRecorder.start();
+
+        setState(() {
+          isRecording = true;
+        });
+      }
+    } else {
+      final path = await _audioRecorder.stop();
+
+      setState(() {
+        audioPath = path;
+        isRecording = false;
+      });
+    }
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -51,17 +91,109 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
                   ),
                   const SizedBox(height: 12),
                   SizedBox(
-                    height: 100,
+                    height: 120,
                     child: ListView(
                       scrollDirection: Axis.horizontal,
                       children: [
-                        _photoItem('lib/assets/images/img.png'),
-                        _photoItem('lib/assets/images/img_1.png'),
-                        _photoItem('lib/assets/images/img_2.png'),
-                        _addPhotoButton(),
+                        /// ADD PHOTO BUTTON ALWAYS FIRST
+                        GestureDetector(
+                          onTap: pickImage,
+                          child: Container(
+                            width: 110,
+                            margin: const EdgeInsets.only(right: 14),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: const Color(0xFFE8E3D9),
+                                width: 1.4,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.04),
+                                  blurRadius: 14,
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: const [
+                                Icon(
+                                  Icons.add_a_photo_outlined,
+                                  size: 32,
+                                  color: Color(0xFF6C4BFF),
+                                ),
+                                SizedBox(height: 8),
+                                Text(
+                                  'Upload',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: Color(0xFF6C4BFF),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        /// IMAGES
+                        ...selectedImages.map(
+                              (image) => Container(
+                            width: 110,
+                            margin: const EdgeInsets.only(right: 14),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.08),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(22),
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  Image.file(
+                                    image,
+                                    fit: BoxFit.cover,
+                                  ),
+
+                                  Positioned(
+                                    top: 8,
+                                    right: 8,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          selectedImages.remove(image);
+                                        });
+                                      },
+                                      child: Container(
+                                        width: 28,
+                                        height: 28,
+                                        decoration: const BoxDecoration(
+                                          color: Colors.white,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.close,
+                                          size: 16,
+                                          color: Colors.black87,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ],
                     ),
-                  ),
+                  )
                 ],
               ),
             ),
@@ -160,40 +292,39 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
                         ),
                       ),
                       const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.play_arrow,
-                                color: Color(0xFF6C4BFF), size: 20),
-                            const SizedBox(width: 8),
-                            Container(
-                              width: 60,
-                              height: 4,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF6C4BFF),
-                                borderRadius: BorderRadius.circular(2),
+
+                      GestureDetector(
+                        onTap: toggleRecording,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                isRecording ? Icons.stop : Icons.mic,
+                                color: isRecording
+                                    ? Colors.red
+                                    : const Color(0xFF6C4BFF),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              '00:45',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
+                              const SizedBox(width: 8),
+                              Text(
+                                isRecording
+                                    ? 'Recording...'
+                                    : audioPath != null
+                                    ? 'Voice Saved'
+                                    : 'Record Voice',
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Icon(Icons.delete_outline,
-                                color: Colors.red, size: 18),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -247,31 +378,6 @@ class _AddMemoryScreenState extends State<AddMemoryScreen> {
     );
   }
 
-  Widget _photoItem(String imagePath) {
-    return Container(
-      width: 100,
-      margin: const EdgeInsets.only(right: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        image: DecorationImage(
-          image: AssetImage(imagePath),
-          fit: BoxFit.cover,
-        ),
-      ),
-    );
-  }
-
-  Widget _addPhotoButton() {
-    return Container(
-      width: 100,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: const Icon(Icons.add, color: Colors.grey, size: 30),
-    );
-  }
 
   Widget _buildMoodChip(int index) {
     final isSelected = _selectedMoodIndex == index;
